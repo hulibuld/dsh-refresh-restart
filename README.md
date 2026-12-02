@@ -1,17 +1,10 @@
 # dsh-refresh-restart
 
-[![npm](https://img.shields.io/npm/v/dsh-refresh-restart)](https://www.npmjs.com/package/dsh-refresh-restart)
-[![月下载](https://img.shields.io/npm/dm/dsh-refresh-restart)](https://www.npmjs.com/package/dsh-refresh-restart)
-[![DSH](https://img.shields.io/badge/DSH-0.2.x-blue)](https://github.com/hulibuld/dsh-refresh-restart)
-[![License](https://img.shields.io/npm/l/dsh-refresh-restart)](LICENSE)
-
-`dsh plugin --profile desktop add dsh-refresh-restart` · [遇到问题开 issue](https://github.com/hulibuld/dsh-refresh-restart/issues/new/choose)
-
 给 DeepSeek 桌面界面左上角加两个按钮：刷新界面、重启应用。位置跟着「收起侧边栏」走，展开收起、改窗口大小、切全屏都不跑偏。
 
 ## 装
 
-```
+```bash
 dsh plugin --profile desktop add dsh-refresh-restart
 ```
 
@@ -25,7 +18,7 @@ dsh plugin --profile desktop add dsh-refresh-restart
 
 重启会弹确认框，然后窗口关闭，几秒后自己重新打开。会话、工作区都在，等同菜单里的「重启应用与 Host」。
 
-关窗口的时候如果还有任务在跑，DSH 会再问一句。在那里点取消，这次重启就作废，助手不强杀也不重开，界面会告诉你已取消。
+关窗口时如果还有任务在跑，DSH 会再问一句。在那里点取消，这次重启就作废，助手不强杀也不重开，界面会告诉你已取消。
 
 | 操作 | 后台生成 | 界面 |
 | --- | --- | --- |
@@ -38,7 +31,7 @@ dsh plugin --profile desktop add dsh-refresh-restart
 
 macOS、Windows、Linux 的桌面版，刷新和重启都能用。浏览器里跑 `dsh web` 只能刷新，重启得自己手动来。
 
-三个平台的退出与重开命令不一样，都实现了。识别不到应用位置时按钮会明说，不会静默失败。
+三个平台的退出与重开命令不一样，都实现了。识别不到应用位置时按钮会明说，不静默失败。
 
 ## 配置
 
@@ -61,7 +54,7 @@ macOS、Windows、Linux 的桌面版，刷新和重启都能用。浏览器里�
 
 点重启后弹「关闭应用会中断当前正在进行的任务」，点取消就行，本次重启作废，应用不受影响。反复出现又确实想强杀，把 `forceKill` 改成 `true`。
 
-提示「已取消重启」但窗口其实已经关了，是 0.3.2 之前的问题：Chrome 的浏览器桥宿主也借 DSH 的二进制启动，DSH 退出后它还在，助手等满超时判成取消、没重开。0.3.2 起助手只盯应用主进程和它的子孙，把这类借道启动的进程排除在外；日志里的 `main=<pid>` 就是它盯的那一个。
+提示「已取消重启」但窗口其实已经关了，是 0.3.2 之前的问题：Chrome 的浏览器桥宿主也借 DSH 的二进制启动，DSH 退出后它还在，助手等满超时判成取消、没重开。0.3.2 起助手只盯应用主进程和它的子孙，把这类借道启动的进程排除在外。日志里的 `main=<pid>` 就是它盯的那一个。
 
 ## 安全
 
@@ -69,14 +62,10 @@ macOS、Windows、Linux 的桌面版，刷新和重启都能用。浏览器里�
 
 ## 开发
 
-```
+```bash
 node --test test/
 ```
 
-## 已知问题与修复记录
-
-累计的修复、现象、原因与修法记在 [docs/FIXES.md](docs/FIXES.md)。以后每修一次加一行，别攒着。
-
 ## 许可
 
-MIT
+MIT。
