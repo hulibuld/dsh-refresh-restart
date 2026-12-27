@@ -112,7 +112,7 @@ test('helperSource 是语法正确的 CJS，并内嵌可解析的 plan', () => {
   assert.equal(embedded.kind, 'win')
 })
 
-test('helperSource 覆盖三个平台的关键动作', () => {
+test('helperSource 覆盖 POSIX 关键动作、自删守卫且不含 Windows 死分支', () => {
   const mac = helperSource(buildPlan(detectApp({ platform: 'darwin', execPath: MAC_EXEC }), { logPath: '/tmp/l' }))
   assert.match(mac, /spawnSync/)
   assert.match(mac, /SIGKILL/)
@@ -126,12 +126,12 @@ test('helperSource 覆盖三个平台的关键动作', () => {
   assert.match(mac, /本次重启作废，不动进程/)
   // AppleScript 的 -128（用户取消）要按「取消」处理，而不是「退出失败」
   assert.match(mac, /-128/)
-
-  const win = helperSource(buildPlan(detectApp({ platform: 'win32', execPath: WIN_EXEC }), { logPath: '/tmp/l' }))
-  assert.match(win, /tasklist/)
-  assert.match(win, /taskkill/)
-  assert.match(win, /CloseMainWindow/)
-  assert.match(win, /windowsHide/)
+  // POSIX 助手自删必须校验 realpathSync + tmpdir + 专用文件名，防止误删源码
+  assert.match(mac, /cleanupSelf/)
+  assert.match(mac, /realpathSync/)
+  // Windows 由 lib/win.js + lib/win-helper.ps1 处理，POSIX 助手不再携带 tasklist/taskkill 死代码
+  assert.doesNotMatch(mac, /tasklist/)
+  assert.doesNotMatch(mac, /taskkill/)
 })
 
 test('unsupportedReason 按平台给不同原因', () => {

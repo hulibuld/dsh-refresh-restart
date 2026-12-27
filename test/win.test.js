@@ -105,18 +105,27 @@ test('buildPayload 把计划映射成助手要的字段', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(payload)), payload)
 })
 
-test('waitBoot 读得到 pid，超时返回 null', async () => {
+test('win-helper.ps1 具备两阶段 commit/cancel 握手与 finally 全量清理', () => {
+  const source = winHelperSource()
+  assert.ok(source.includes('Wait-Commit'))
+  assert.ok(source.includes('$commitPath'))
+  assert.ok(source.includes('$cancelPath'))
+  assert.ok(source.includes('finally {'))
+  assert.ok(source.includes('Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue'))
+})
+
+test('waitBoot 异步读得到 pid，超时返回 null', async () => {
   const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const dir = mkdtempSync(join(tmpdir(), 'dsh-rr-boot-'))
   try {
     const boot = join(dir, 'boot.json')
-    assert.equal(waitBoot(boot, { timeoutMs: 60, stepMs: 20 }), null)
+    assert.equal(await waitBoot(boot, { timeoutMs: 60, stepMs: 20 }), null)
     writeFileSync(boot, '{"pid":4321}', 'utf8')
-    assert.equal(waitBoot(boot, { timeoutMs: 200, stepMs: 20 }).pid, 4321)
+    assert.equal((await waitBoot(boot, { timeoutMs: 200, stepMs: 20 })).pid, 4321)
     writeFileSync(boot, 'not json', 'utf8')
-    assert.equal(waitBoot(boot, { timeoutMs: 80, stepMs: 20 }), null)
+    assert.equal(await waitBoot(boot, { timeoutMs: 80, stepMs: 20 }), null)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
